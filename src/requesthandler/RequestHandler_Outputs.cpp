@@ -274,6 +274,48 @@ RequestResult RequestHandler::GetLastReplayBufferReplay(const Request &)
 }
 
 /**
+ * Converts the replay buffer into a recording, starting from an offset (in seconds) back from the current time.
+ * The recording will continue until the replay buffer is stopped.
+ *
+ * @requestField offsetSeconds | Number | Seconds back from the current time to start the recording
+ *
+ * @requestType ConvertReplayBufferToRecording
+ * @complexity 2
+ * @rpcVersion -1
+ * @initialVersion 5.6.0
+ * @api requests
+ * @category outputs
+ */
+RequestResult RequestHandler::ConvertReplayBufferToRecording(const Request &request)
+{
+	if (!ReplayBufferAvailable())
+		return RequestResult::Error(RequestStatus::InvalidResourceState, "Replay buffer is not available.");
+
+	if (!obs_frontend_replay_buffer_active())
+		return RequestResult::Error(RequestStatus::OutputNotRunning);
+
+	RequestStatus::RequestStatus statusCode;
+	std::string comment;
+	if (!request.ValidateNumber("offsetSeconds", statusCode, comment, 0))
+		return RequestResult::Error(statusCode, comment);
+
+	int offsetSeconds = request.RequestData["offsetSeconds"];
+
+	OBSOutputAutoRelease output = obs_frontend_get_replay_buffer_output();
+	if (!output)
+		return RequestResult::Error(RequestStatus::InvalidResourceState, "Failed to get replay buffer output.");
+
+	calldata_t cd = {0};
+	calldata_set_int(&cd, "offset_seconds", offsetSeconds);
+
+	proc_handler_t *ph = obs_output_get_proc_handler(output);
+	proc_handler_call(ph, "convert", &cd);
+	calldata_free(&cd);
+
+	return RequestResult::Success();
+}
+
+/**
  * Gets the list of available outputs.
  * 
  * @responseField outputs | Array<Object> | Array of outputs

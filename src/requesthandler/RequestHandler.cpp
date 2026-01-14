@@ -158,6 +158,7 @@ const std::unordered_map<std::string, RequestMethodHandler> RequestHandler::_han
 	{"StopReplayBuffer", &RequestHandler::StopReplayBuffer},
 	{"SaveReplayBuffer", &RequestHandler::SaveReplayBuffer},
 	{"GetLastReplayBufferReplay", &RequestHandler::GetLastReplayBufferReplay},
+	{"ConvertReplayBufferToRecording", &RequestHandler::ConvertReplayBufferToRecording},
 	{"GetOutputList", &RequestHandler::GetOutputList},
 	{"GetOutputStatus", &RequestHandler::GetOutputStatus},
 	{"ToggleOutput", &RequestHandler::ToggleOutput},

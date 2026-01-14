@@ -177,6 +177,7 @@ private:
 	RequestResult StopReplayBuffer(const Request &);
 	RequestResult SaveReplayBuffer(const Request &);
 	RequestResult GetLastReplayBufferReplay(const Request &);
+	RequestResult ConvertReplayBufferToRecording(const Request &);
 	RequestResult GetOutputList(const Request &);
 	RequestResult GetOutputStatus(const Request &);
 	RequestResult ToggleOutput(const Request &);
